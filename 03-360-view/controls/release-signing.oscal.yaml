@@ -1,0 +1,42 @@
+catalog:
+  uuid: 62e3b75c-8d58-430e-8242-258933318c68
+  metadata:
+    title: Release Signing Policy
+    last-modified: "2026-11-27T09:50:08Z"
+    version: "0.1.0"
+    oscal-version: "1.1.2"
+  controls:
+    - id: release-signatures
+      title: Approved signatures for component descriptors and container images
+      params:
+        - id: approved-keyless-identities
+          label: Approved exact OIDC issuer and certificate identity pairs
+          values:
+            - "https://token.actions.githubusercontent.com|https://github.com/example/release/.github/workflows/publish.yml@refs/heads/main"
+        - id: approved-certificate-spki
+          label: Approved signing-certificate SPKI SHA-256 digests
+          values: ["REPLACE_WITH_APPROVED_SPKI_SHA256_HEX"]
+      parts:
+        - id: release-signatures-statement
+          name: statement
+          prose: >-
+            Released OCM component descriptors and referenced OCI images shall have
+            valid signatures from approved signers. Mutable tags alone shall not
+            establish artefact identity.
+        - id: release-signatures-ocm
+          name: assessment-objective
+          prose: >-
+            Verify the OCM descriptor signature and signed digest bindings using
+            OCM canonicalisation and digest rules. Authorize the signer against
+            approved-certificate-spki, or against an approved keyless identity
+            where the verifier supports that signature format.
+        - id: release-signatures-oci
+          name: assessment-objective
+          prose: >-
+            Verify each OCI image signature against its manifest digest. Require
+            an approved exact keyless issuer/identity pair or an approved
+            certificate SPKI digest. For keyless signing, validate certificate
+            trust and validity at signing time and Sigstore transparency evidence
+            using configured trusted roots.
+        - name: guidance
+          prose: Replace example identities and certificate pins before enforcement.

@@ -1,0 +1,43 @@
+catalog:
+  uuid: af09ae73-3b81-44f8-8d53-3f7e2372533a
+  metadata:
+    title: Persistent Data Recovery Policy
+    last-modified: "2026-11-27T11:38:22Z"
+    version: "0.1.0"
+    oscal-version: "1.1.2"
+  controls:
+    - id: recovery-backup-restore
+      title: Fresh backups and verified restores
+      params:
+        - id: backup-maximum-age-hours
+          label: Maximum age of a successful backup in hours
+          values: ["24"]
+        - id: restore-test-maximum-age-days
+          label: Maximum age of a successful restore test in days
+          values: ["90"]
+      parts:
+        - id: recovery-backup-restore-statement
+          name: statement
+          prose: >-
+            Workloads with persistent data requiring recovery shall have recent
+            successful backups and evidence of successful restore tests.
+            Demonstrated stateless workloads are not applicable.
+        - id: recovery-backup-freshness
+          name: assessment-objective
+          prose: >-
+            Determine applicability from declared recovery requirements and actual
+            persistent data dependencies, including external databases. For each
+            applicable dataset, require an available successful backup whose data
+            recovery point is no older than backup-maximum-age-hours at assessment.
+            A schedule or successful job alone does not establish recoverability.
+            Missing applicability or backup evidence is inconclusive; a stale or
+            failed backup is not satisfied.
+        - id: recovery-restore-evidence
+          name: assessment-objective
+          prose: >-
+            For each applicable dataset, require a successful restore test within
+            restore-test-maximum-age-days using the current backup format and
+            recovery procedure. Evidence shall identify the source backup, test
+            time and isolated restore target, and demonstrate data consistency and
+            successful application access to restored data. Missing evidence is
+            inconclusive; a stale or unsuccessful test is not satisfied.

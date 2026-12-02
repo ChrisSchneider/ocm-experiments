@@ -1,0 +1,6 @@
+# The version is inside its support window (support.yaml). A component without a window is not checked, not ok.
+title: Version is supported
+applies: component.name.startsWith("github.com/gardener/")
+requires: [support]
+condition: |
+  timestamp(support.end) < now ? ["support ended " + support.end] : []

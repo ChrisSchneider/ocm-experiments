@@ -1,0 +1,86 @@
+catalog:
+  uuid: 69013a82-d30d-47d0-a48a-cc89e2a033b0
+  metadata:
+    title: Cryptographic Baseline Policy
+    last-modified: "2026-11-27T11:10:32Z"
+    version: "0.1.0"
+    oscal-version: "1.1.2"
+  controls:
+    - id: crypto-data-encryption
+      title: Authenticated data encryption
+      params:
+        - id: aes-key-lengths
+          label: Permitted AES key lengths in bits
+          values: ["128", "192", "256"]
+      parts:
+        - id: crypto-data-encryption-statement
+          name: statement
+          prose: >-
+            Application-level encryption of sensitive data shall use AES-GCM with
+            a key length from aes-key-lengths and a 128-bit authentication tag.
+        - id: crypto-data-encryption-objective
+          name: assessment-objective
+          prose: >-
+            Verify algorithm, mode, key length and tag length. Require evidence
+            that nonces are never reused with the same key and authentication
+            failures reject the plaintext. Missing algorithm parameters or
+            operational evidence are inconclusive.
+
+    - id: crypto-digests-signatures
+      title: Secure digests and digital signatures
+      params:
+        - id: security-hash-functions
+          label: Permitted security hash functions
+          values: ["SHA-256", "SHA-384", "SHA-512"]
+        - id: rsa-minimum-bits
+          label: Minimum RSA modulus size in bits
+          values: ["2048"]
+        - id: ecdsa-curves
+          label: Permitted ECDSA curves
+          values: ["P-256", "P-384", "P-521"]
+      parts:
+        - id: crypto-digests-signatures-statement
+          name: statement
+          prose: >-
+            Security-sensitive digests shall use security-hash-functions. Newly
+            generated digital signatures shall use RSA-PSS or ECDSA with a
+            permitted hash function.
+        - id: crypto-digests-signatures-objective
+          name: assessment-objective
+          prose: >-
+            Reject MD5 and SHA-1 for security digests or signature generation.
+            Require RSA-PSS moduli of at least rsa-minimum-bits, matching message
+            and MGF1 hashes, and salt length equal to the hash output length.
+            Require ECDSA curves from ecdsa-curves. Missing signature parameters
+            are inconclusive. Signer authorization is assessed separately.
+
+    - id: crypto-transport
+      title: Authenticated encrypted transport
+      params:
+        - id: tls-versions
+          label: Permitted TLS versions
+          values: ["TLS 1.2", "TLS 1.3"]
+        - id: tls-cipher-suites
+          label: Permitted TLS cipher suites
+          values:
+            - TLS_AES_128_GCM_SHA256
+            - TLS_AES_256_GCM_SHA384
+            - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+            - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+            - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+            - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
+      parts:
+        - id: crypto-transport-statement
+          name: statement
+          prose: >-
+            Network transport of sensitive data shall use TLS with authenticated
+            peers, protocol versions from tls-versions and suites from
+            tls-cipher-suites.
+        - id: crypto-transport-objective
+          name: assessment-objective
+          prose: >-
+            Verify that endpoints reject plaintext and disallowed protocol versions
+            and cipher suites. Require peer certificate-chain validation against
+            configured trust anchors, validity checks and service-identity checks.
+            Disabled certificate verification is not satisfied; missing handshake
+            or configuration evidence is inconclusive.

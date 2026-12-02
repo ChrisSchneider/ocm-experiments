@@ -1,0 +1,35 @@
+# cbomkit-theia lists the cryptographic assets in unpacked files, as a CycloneDX 1.6 CBOM.
+# It runs from the shared extras image (images/extras.Dockerfile).
+cv dir:certs=certs
+
+ocx cbomkit-theia cbom $CV --resource name=certs
+stdout 'certs +cbomkit-theia +ran'
+grep '"bomFormat": ?"CycloneDX"' $EV/certs/cbomkit-theia.cbom.cdx.json
+grep '"specVersion": ?"1.6"' $EV/certs/cbomkit-theia.cbom.cdx.json
+grep 'cryptographic-asset' $EV/certs/cbomkit-theia.cbom.cdx.json
+grep '"kind": ?"bom"' $EV/certs/cbomkit-theia.cbom.cdx.json.meta.json
+grep '"profile": ?"cbom"' $EV/certs/cbomkit-theia.cbom.cdx.json.meta.json
+
+# a CBOM depends only on the files, so it never expires
+! grep '"expires"' $EV/certs/cbomkit-theia.cbom.cdx.json.meta.json
+
+-- certs/server.pem --
+-----BEGIN CERTIFICATE-----
+MIIDAjCCAeqgAwIBAgIUZMmdJ85qpJPyb8j6Ai02dXeTI1YwDQYJKoZIhvcNAQEL
+BQAwITERMA8GA1UEAwwIb2N4LnRlc3QxDDAKBgNVBAoMA29jeDAeFw0yNjEyMDEy
+MzI4MDVaFw0zNjExMjgyMzI4MDVaMCExETAPBgNVBAMMCG9jeC50ZXN0MQwwCgYD
+VQQKDANvY3gwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCqnK0flFWP
+jyCPqxbVJohm5nD4E8cSI0JHBsLNr69/KrhmNvhJwrdZpb5Mi9aV5ujTnat9Cs2V
+ts0PlzEjhEEp1v4wjyldWswzZCWzSiGxN+JeiffMlT00iVyJE/4LEVMr5loB5Exs
+B+1rFzSYu+8PLwOci0/qWeWhO8itfSIYZvRoSNR+D1JR0m3EZjm2Ib+rZel4AbPI
+o+8lZz/0Qx+4CmMmc+MkDnmW2te7o7FETTiV2s9MjwfPfU3OYlhbVRxeUFwshmvC
+udbY9S7SOJRDDItC6ZM314HZbvLO1HL9vwvR2bu5s9RsR3x9g5M2Q6yjxL/VPH+V
+lCqfcHSmHX6bAgMBAAGjMjAwMB0GA1UdDgQWBBSnpr9jQHUiY80oDjC65Cv9Em4y
+3DAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBAQBRTouHY7Aag9be
+O25mrUJR3tsRXkFnR4D+ZFgtCZmHBw+OHLCIbkqaCEU5SOVJAp4khBN5s/Q7ikE5
+8x70EJu4etZqH8yuE/WhUk5dUxC+wWEEbYQ1WdGoE9qrCm2aiS2oIfyFyLgFzVP+
+UEZU8twD/XqFQBMyAeGM55i9wF9yk/P93iSezEJkZQJPqLAyxrpMjG+X+jWhBrr1
+NFAxXVIwfncXAfOKrSyaDzsLIM9Zp6HHDLDD4joTfC7++wxna2vsWYBgQVS7Q7yO
+iebOe9SR1tWyGGRhbNpjwZGkpih3BX81RGabiaOucXwFYUV/IShu4dxWQk4t9r5G
+x1pN+E6U
+-----END CERTIFICATE-----

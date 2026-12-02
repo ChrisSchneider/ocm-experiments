@@ -1,0 +1,4 @@
+# Example support windows, not an official statement of any project. `minor` is a version prefix.
+- component: github.com/gardener/gardener
+  minor: v1.154
+  end: "2027-03-01T00:00:00Z"

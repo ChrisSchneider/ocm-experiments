@@ -1,0 +1,30 @@
+# trivy and osv-scanner scan the same stored SBOM; `sarif merge` de-duplicates their findings into one SARIF
+# and keeps the raw evidence of both tools as it was.
+cv image:image=rootfs
+
+ocx syft sbom $CV --resource name=image
+ocx trivy scan $CV --resource name=image
+stdout 'image +trivy +ran +from stored sbom'
+ocx osv-scanner scan $CV --resource name=image
+stdout 'image +osv-scanner +ran +from stored sbom'
+grep '"ruleId": ?"CVE-2020-8203"' $EV/image/trivy.findings.sarif
+grep 'CVE-2020-8203' $EV/image/osv-scanner.findings.sarif
+
+ocx sarif merge $CV --resource name=image
+stdout 'image +sarif +ran'
+exists $EV/image/sarif.findings.sarif
+grep '"derived": true' $EV/image/sarif.findings.sarif.meta.json
+
+# one result for the vulnerability, reported by both tools
+grep -count=1 '"ruleId": ?"CVE-2020-8203"' $EV/image/sarif.findings.sarif
+grep '"trivy"' $EV/image/sarif.findings.sarif
+grep '"osv-scanner"' $EV/image/sarif.findings.sarif
+grep '"package": ?"lodash@4.17.15"' $EV/image/sarif.findings.sarif
+
+# the raw evidence is untouched, and the merge is not an input of the next merge
+grep '"ruleId": ?"CVE-2020-8203"' $EV/image/trivy.findings.sarif
+ocx sarif merge $CV --resource name=image
+stdout 'image +sarif +cached'
+
+-- rootfs/app/node_modules/lodash/package.json --
+{"name":"lodash","version":"4.17.15","license":"MIT"}

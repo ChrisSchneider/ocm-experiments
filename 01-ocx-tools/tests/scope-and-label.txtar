@@ -1,0 +1,57 @@
+# The scope: one-shot runs, `ocx add --recursive`, and tools declared in the constructor label.
+! ocx trivy scan
+stderr 'scope is empty'
+
+# the command shape is `ocx <tool> <verb>`: every tool and verb is listed, a tool without a verb shows its verbs, an unknown verb fails
+ocx tools
+stdout 'trivy scan'
+stdout 'cyclonedx merge'
+stdout 'sarif merge'
+ocx trivy
+stdout 'scan'
+! ocx trivy nope
+stderr 'unknown verb "nope" for trivy \(have scan\)'
+
+# a component with an image, and an app that references it and declares its tools in a label
+cv image:image component=lib
+env LIB=$COMP
+env LIBVER=$VERSION
+cv image:image label:image=label.json ref=$LIB@$LIBVER
+
+# one-shot: no scope needed
+ocx syft sbom $CV --resource name=image
+stdout 'image +syft +ran'
+! exists .ocx/scope.json
+
+# add the app and, with --recursive, the component it references
+ocx add $CV --recursive
+stdout 'added .*script-scope-and-label:1.0.0'
+stdout 'added .*script-scope-and-label-lib:1.0.0'
+grep 'script-scope-and-label-lib' .ocx/scope.json
+ocx add $CV --recursive
+! stdout 'added'
+
+# run: the label says syft and trivy (license + vuln) on the app's image; the library has no label
+ocx run
+stdout 'image +syft +cached'
+stdout 'image +trivy +ran +from stored sbom'
+! stdout 'script-scope-and-label-lib'
+
+# a tool run over the whole scope covers both components
+ocx grype scan
+stdout 'script-scope-and-label:1.0.0 +image +grype'
+stdout 'script-scope-and-label-lib:1.0.0 +image +grype'
+
+ocx ls
+stdout 'script-scope-and-label-lib:1.0.0 +image +grype +findings +sarif'
+stdout 'script-scope-and-label:1.0.0 +image +trivy +findings +sarif'
+
+# a label param that is not a flag of its tool fails early, naming it
+cv image:image label:image=bad.json
+! ocx run $CV
+stderr 'label param nope of tool trivy'
+
+-- label.json --
+[{"tool": "syft", "verb": "sbom"}, {"tool": "trivy", "scanners": ["vuln", "license"]}]
+-- bad.json --
+[{"tool": "trivy", "nope": "x"}]

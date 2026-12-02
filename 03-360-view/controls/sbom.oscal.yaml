@@ -1,0 +1,73 @@
+catalog:
+  uuid: 9d05ecea-734a-40fa-bd16-bba45feeb341
+  metadata:
+    title: Software Inventory and Advisory Policy
+    last-modified: "2026-11-27T11:10:32Z"
+    version: "0.1.0"
+    oscal-version: "1.1.2"
+  controls:
+    - id: sbom-release-binding
+      title: Release-specific software inventory
+      params:
+        - id: accepted-sbom-formats
+          label: Accepted SBOM specifications
+          values: ["CycloneDX 1.6 JSON", "SPDX 2.3 JSON"]
+      parts:
+        - id: sbom-release-binding-statement
+          name: statement
+          prose: >-
+            Each released software artefact shall have a machine-readable SBOM
+            identifying that exact artefact by cryptographic digest.
+        - id: sbom-release-binding-objective
+          name: assessment-objective
+          prose: >-
+            Validate the SBOM against an accepted-sbom-formats schema. Verify the
+            described root artefact digest matches the released artefact, and that
+            the SBOM is included in the release or referenced by its own digest.
+            Missing SBOMs or mismatched bindings are not satisfied.
+
+    - id: sbom-minimum-content
+      title: Minimum inventory content
+      parts:
+        - id: sbom-minimum-content-statement
+          name: statement
+          prose: >-
+            SBOMs shall identify their creator, creation time, generation tool and
+            root artefact, and describe included components and their dependencies.
+        - id: sbom-minimum-content-objective
+          name: assessment-objective
+          prose: >-
+            Require each included component to have a unique document identifier,
+            supplier or origin, name, version, machine-readable package identifier,
+            license expression and SHA-256 or stronger content digest. Require
+            dependency relationships from the root through direct and transitive
+            components; all references must resolve. Explicitly record unknown
+            fields and incomplete coverage; these produce an inconclusive result,
+            not a satisfied minimum-content result.
+
+    - id: sbom-vulnerability-advisory
+      title: Product-specific vulnerability advisories
+      params:
+        - id: accepted-advisory-format
+          label: Accepted advisory specification
+          values: ["CSAF 2.0 JSON"]
+      parts:
+        - id: sbom-vulnerability-advisory-statement
+          name: statement
+          prose: >-
+            Known vulnerability findings for a release shall have a companion
+            machine-readable advisory identifying the affected product versions
+            and their assessed vulnerability status.
+        - id: sbom-vulnerability-advisory-objective
+          name: assessment-objective
+          prose: >-
+            When vulnerability findings exist, validate a companion advisory
+            against accepted-advisory-format. Require publisher identity, tracking
+            identifier, revision history, release dates and product identifiers
+            that resolve to the release and inventory components. For each finding,
+            require a vulnerability identifier and applicable product status:
+            known_affected, known_not_affected, fixed or under_investigation.
+            Require remediation information for known_affected products and
+            justification for known_not_affected products. Conflicting product
+            statuses are not satisfied. No findings means this objective is
+            not applicable, not proof that the release is vulnerability-free.

@@ -1,0 +1,6 @@
+{{/* An example of a view you add yourself: drop a file in views/ and it is in the navigation. Every cell that could not be decided. */}}
+<h2>What is not checked</h2>
+<table><tr><th>component</th><th>policy</th><th>why</th></tr>
+{{range overview}}{{$r := .}}{{range .Results}}{{if eq .State "not-checked"}}<tr>
+<td><a href="/v/component?component={{$r.Component}}&version={{$r.Version}}">{{$r.Component}} {{$r.Version}}</a></td><td>{{.Title}}</td><td>{{.Reason}}</td></tr>{{end}}{{end}}{{end}}
+</table>

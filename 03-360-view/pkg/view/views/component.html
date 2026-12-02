@@ -1,0 +1,17 @@
+{{$c := component .Q.component .Q.version}}
+<h2>{{$c.Component}} {{$c.Version}}</h2>
+<p class="mut">Decisions are stored in the evidence store and carry over to other versions when their scope says so. Findings covered by a decision for this component: {{$c.Accepted}}.
+<a href="/api/component?component={{$c.Component}}&version={{$c.Version}}" hx-boost="false">machine-readable (JSON)</a></p>
+<div class="tree">
+<div><h2>Reference tree</h2>
+{{range $c.Nodes}}<a class="node" style="padding-left:{{printf "%dpx" (add 6 (mul .Depth 14))}}" title="{{.Component}} {{.Version}}"
+  href="/v/component?component={{$c.Component}}&version={{$c.Version}}&node={{.Component}}:{{.Version}}"
+  hx-get="/v/_node?component={{$c.Component}}&version={{$c.Version}}&node={{.Component}}:{{.Version}}" hx-target="#node" hx-push-url="false">{{chip .Worst}} {{.Component}} <span class="mut">{{.Version}} · {{.Open}} open</span></a>
+{{end}}</div>
+<div>
+<h2>Next actions (whole tree)</h2>
+<table><tr><th>what</th><th>where</th><th>why it ranks here</th></tr>
+{{range $c.Actions}}<tr><td>fix {{.Package}}</td><td>{{.Component}} {{.Version}} / {{.Resource}}</td><td><details><summary>{{.Why}}</summary><pre>{{join .Keys "\n"}}</pre></details></td></tr>{{end}}
+</table>
+<div id="node">{{view "_node" .}}</div>
+</div></div>

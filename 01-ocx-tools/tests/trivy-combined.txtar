@@ -1,0 +1,49 @@
+# One image with a vulnerable package, a secret and a privileged workload, scanned in the ways trivy allows:
+# the SBOM serves vulnerability and license scans, everything else needs the image; flags after -- narrow the result.
+cv image:image=rootfs
+
+ocx syft sbom $CV --resource name=image
+stdout 'image +syft +ran'
+
+# vuln + license: from the stored SBOM
+ocx trivy scan $CV --resource name=image --scanners vuln,license
+stdout 'image +trivy +ran +from stored sbom'
+grep '"ruleId": ?"CVE-2020-8203"' $EV/image/trivy.findings.sarif
+
+# adding secret + misconfig needs the image itself: not from the SBOM
+ocx trivy scan $CV --resource name=image --scanners vuln,secret,misconfig,license -- --severity HIGH,CRITICAL
+stdout 'image +trivy +ran *$'
+grep '"ruleId": ?"CVE-2020-8203"' $EV/image/trivy.findings.sarif
+grep '"ruleId": ?"github-pat"' $EV/image/trivy.findings.sarif
+grep '"ruleId": ?"KSV-0017"' $EV/image/trivy.findings.sarif
+
+# the same scan again is cached; another severity runs again
+ocx trivy scan $CV --resource name=image --scanners vuln,secret,misconfig,license -- --severity HIGH,CRITICAL
+stdout 'image +trivy +cached'
+ocx trivy scan $CV --resource name=image --scanners secret
+stdout 'image +trivy +ran'
+grep '"ruleId": ?"github-pat"' $EV/image/trivy.findings.sarif
+! grep 'CVE-2020-8203' $EV/image/trivy.findings.sarif
+
+# a failing tool is an error and leaves the evidence as it was
+cp $EV/image/trivy.findings.sarif before.sarif
+! ocx trivy scan $CV --resource name=image --scanners secret -- --no-such-flag
+stdout 'image +trivy +failed'
+stderr 'unknown flag'
+cmp $EV/image/trivy.findings.sarif before.sarif
+
+-- rootfs/app/node_modules/lodash/package.json --
+{"name":"lodash","version":"4.17.15","license":"MIT"}
+-- rootfs/app/config.env --
+GITHUB_TOKEN=ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789
+-- rootfs/app/deploy.yaml --
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo
+spec:
+  containers:
+    - name: app
+      image: nginx:1.25
+      securityContext:
+        privileged: true

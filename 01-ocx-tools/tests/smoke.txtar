@@ -1,0 +1,63 @@
+# syft writes the SBOM once; grype and trivy scan the stored SBOM instead of the image.
+# Results are cached while valid, a CVE scan expires after a day, and pass-through flags are part of the run.
+cv image:image
+
+ocx syft sbom $CV --resource name=image
+stdout 'image +syft +ran'
+grep '"bomFormat": ?"CycloneDX"' $EV/image/syft.sbom.cdx.json
+grep 'pkg:npm/left-pad@1.3.0' $EV/image/syft.sbom.cdx.json
+exists $EV/image/syft.sbom.cdx.json.meta.json
+grep '"tool": "syft"' $EV/image/syft.sbom.cdx.json.meta.json
+! grep '"expires"' $EV/image/syft.sbom.cdx.json.meta.json
+
+ocx syft sbom $CV --resource name=image
+stdout 'image +syft +cached'
+
+ocx grype scan $CV --resource name=image
+stdout 'image +grype +ran +from stored sbom'
+grep '"version": ?"2.1.0"' $EV/image/grype.findings.sarif
+grep '"expires"' $EV/image/grype.findings.sarif.meta.json
+
+ocx trivy scan $CV --resource name=image
+stdout 'image +trivy +ran +from stored sbom'
+exists $EV/image/trivy.findings.sarif
+ocx trivy scan $CV --resource name=image
+stdout 'image +trivy +cached'
+
+# misconfiguration scans need the image, not the SBOM
+ocx trivy scan $CV --resource name=image --scanners vuln,misconfig
+stdout 'image +trivy +ran *$'
+
+# flags after -- are part of the run: new flags run again, the same flags are cached
+ocx trivy scan $CV --resource name=image -- --severity HIGH,CRITICAL
+stdout 'image +trivy +ran'
+ocx trivy scan $CV --resource name=image -- --severity HIGH,CRITICAL
+stdout 'image +trivy +cached'
+
+# a day later the scans are expired, the SBOM is not
+env OCX_NOW=2099-01-01T00:00:00Z
+ocx ls
+stdout 'grype +findings +sarif +[^ ]+ +expired'
+stdout 'syft +bom +cyclonedx +[^ ]+ +valid'
+ocx grype scan $CV --resource name=image
+stdout 'image +grype +ran'
+ocx syft sbom $CV --resource name=image
+stdout 'image +syft +cached'
+env OCX_NOW=
+
+# --force runs again, --dry-run prints the sandboxed container command and runs nothing
+ocx grype scan $CV --resource name=image --force
+stdout 'image +grype +ran'
+ocx grype scan $CV --resource name=image --force --dry-run
+stdout 'docker run --rm --read-only'
+stdout 'anchore/grype:v0.122.1'
+
+# a helm chart is not an image: nothing to scan, and no error
+cv chart:chart=chart
+ocx syft sbom $CV --resource name=chart
+stdout 'chart +syft +skipped'
+
+-- chart/Chart.yaml --
+apiVersion: v2
+name: chart
+version: 0.1.0

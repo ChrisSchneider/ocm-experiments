@@ -1,0 +1,83 @@
+catalog:
+  uuid: a1f4c823-56b0-4d9e-b7a2-0e3c918d7f51
+  metadata:
+    title: Software Lifecycle Policy
+    last-modified: "2026-11-27T00:00:00Z"
+    version: "0.1.0"
+    oscal-version: "1.1.2"
+  controls:
+    - id: lifecycle-runtime-support
+      title: No end-of-life language runtimes or middleware
+      params:
+        - id: eol-remediation-days
+          label: Days after EOL discovery to remediate or obtain explicit approval
+          values: ["30"]
+      parts:
+        - id: lifecycle-runtime-support-statement
+          name: statement
+          prose: >-
+            Deployed software shall not run on language runtimes, frameworks, or
+            middleware that have reached end-of-life and no longer receive security
+            fixes from their upstream maintainer. Discovery of an EOL component
+            shall be remediated within eol-remediation-days or covered by an
+            explicit risk-acceptance decision.
+        - id: lifecycle-runtime-support-objective
+          name: assessment-objective
+          prose: >-
+            For each detected runtime, framework, or middleware component, determine
+            its upstream support status and EOL date. Verify that no component is
+            past its EOL date beyond eol-remediation-days without an applicable
+            assessment decision. Evidence of support status must come from an
+            authoritative upstream source or a recognized lifecycle database.
+            Missing lifecycle evidence is inconclusive; absence of a component
+            requires evidence of non-applicability.
+
+    - id: lifecycle-dependency-support
+      title: No unsupported third-party dependencies
+      params:
+        - id: dependency-eol-remediation-days
+          label: Days after EOL or abandonment discovery to remediate or obtain approval
+          values: ["60"]
+      parts:
+        - id: lifecycle-dependency-support-statement
+          name: statement
+          prose: >-
+            Released software shall not ship third-party libraries or packages that
+            are unmaintained, abandoned, or past the end of their declared support
+            window. Findings shall be remediated within dependency-eol-remediation-days
+            or explicitly accepted.
+        - id: lifecycle-dependency-support-objective
+          name: assessment-objective
+          prose: >-
+            Evaluate each direct and transitive dependency against its upstream
+            support status. Flag dependencies whose maintainers have declared EOL,
+            whose last release predates the threshold, or which have been archived
+            with no successor. Verify that no such dependency ships in a released
+            artefact beyond dependency-eol-remediation-days without an applicable
+            assessment decision. Missing provenance or lifecycle evidence is
+            inconclusive.
+
+    - id: lifecycle-latest-patch
+      title: Timely application of maintenance updates
+      params:
+        - id: patch-lag-days
+          label: Maximum permitted days behind the latest available patch release
+          values: ["90"]
+      parts:
+        - id: lifecycle-latest-patch-statement
+          name: statement
+          prose: >-
+            Deployed components shall track the latest available patch release on
+            their supported branch. A component shall not remain more than
+            patch-lag-days behind the latest available patch without a documented
+            reason or risk-acceptance decision.
+        - id: lifecycle-latest-patch-objective
+          name: assessment-objective
+          prose: >-
+            Determine the currently deployed version and the latest patch release
+            on the same minor or LTS branch. Verify that the gap between them does
+            not exceed patch-lag-days at the assessment date. Acceptable justifications
+            include an applicable postponement decision, an upstream-acknowledged
+            regression in the later patch, or evidence that the component is
+            scheduled for replacement within the remediation window. Missing version
+            or release-date evidence is inconclusive.

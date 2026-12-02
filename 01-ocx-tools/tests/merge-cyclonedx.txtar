@@ -1,0 +1,67 @@
+# An image holds a Go binary on an Alpine base; its source is a source of the component and in the image's srcRefs.
+# The binary's SBOM comes from the source (cyclonedx-gomod), the base image's from syft; `cyclonedx merge` makes them one.
+# the source is a git checkout: cyclonedx-gomod takes the main module's version from it
+exec git init -q module
+exec git -C module add -A
+exec git -C module -c user.name=ocx -c user.email=ocx@example.com commit -q -m init
+cv image:app=rootfs add:app=app/server:$GOVULN_BIN src:src=module
+
+ocx cyclonedx-gomod sbom $CV --resource name=src
+stdout 'src +cyclonedx-gomod +ran'
+grep 'pkg:golang/golang.org/x/text@v0.3.7' $EV/src/cyclonedx-gomod.sbom.cdx.json
+
+ocx syft sbom $CV --resource name=app -- --exclude ./app/server
+stdout 'app +syft +ran'
+grep 'pkg:apk/alpine/musl' $EV/app/syft.sbom.cdx.json
+
+ocx cyclonedx merge $CV --resource name=app
+stdout 'app +cyclonedx +ran +from stored sbom'
+grep '"specVersion": ?"1.6"' $EV/app/cyclonedx.sbom.cdx.json
+grep 'pkg:golang/golang.org/x/text@v0.3.7' $EV/app/cyclonedx.sbom.cdx.json
+grep 'pkg:apk/alpine/musl' $EV/app/cyclonedx.sbom.cdx.json
+grep '"derived": true' $EV/app/cyclonedx.sbom.cdx.json.meta.json
+
+# the merged SBOM is what later scans pick up
+ocx grype scan $CV --resource name=app
+stdout 'app +grype +ran +from stored sbom cyclonedx'
+
+-- rootfs/etc/os-release --
+NAME="Alpine Linux"
+ID=alpine
+VERSION_ID=3.19.1
+PRETTY_NAME="Alpine Linux v3.19"
+-- rootfs/lib/apk/db/installed --
+C:Q1xSNMGHUvLqfz3CQb6TuSZxLWTaw=
+P:musl
+V:1.2.4_git20230717-r4
+A:aarch64
+S:383152
+I:622592
+T:the musl c library (libc) implementation
+U:https://musl.libc.org/
+L:MIT
+o:musl
+m:Timo Teras <timo.teras@iki.fi>
+t:1700000000
+c:0000000000000000000000000000000000000000
+p:so:libc.musl-aarch64.so.1=1
+
+-- module/go.mod --
+module example.com/govuln
+
+go 1.22
+
+require golang.org/x/text v0.3.7
+-- module/main.go --
+package main
+
+import (
+	"fmt"
+
+	"golang.org/x/text/language"
+)
+
+func main() { fmt.Println(language.English) }
+-- module/go.sum --
+golang.org/x/text v0.3.7 h1:olpwvP2KacW1ZWvsR7uQhoyTYvKAupfQrRGBFM352Gk=
+golang.org/x/text v0.3.7/go.mod h1:u+2+/6zg+i71rQMx5EYifcz6MCKuco9NR6JIITiCfzQ=

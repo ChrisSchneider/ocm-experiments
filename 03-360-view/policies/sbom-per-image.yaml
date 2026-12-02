@@ -1,0 +1,5 @@
+# Every OCI image resource of the component version has an SBOM. Needs the component descriptor (read from the registry).
+control: sbom-release-binding
+requires: [resources]
+condition: |
+  resources.filter(r, r.type == "ociImage" && !("bom" in r.kinds)).map(r, r.name)

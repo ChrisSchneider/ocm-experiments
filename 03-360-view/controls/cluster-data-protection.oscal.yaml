@@ -1,0 +1,32 @@
+catalog:
+  uuid: e093476b-cbbd-4e9d-bd27-1b7662435d9f
+  metadata:
+    title: Kubernetes Data-at-Rest Encryption Policy
+    last-modified: "2026-11-27T11:38:22Z"
+    version: "0.1.0"
+    oscal-version: "1.1.2"
+  controls:
+    - id: cluster-etcd-encryption
+      title: Encrypted Kubernetes datastore
+      parts:
+        - id: cluster-etcd-encryption-statement
+          name: statement
+          prose: >-
+            Kubernetes Secrets shall be encrypted before storage in etcd, and
+            etcd storage volumes and snapshots shall be encrypted at rest.
+            Encryption keys shall be protected separately from encrypted data.
+        - id: cluster-etcd-resource-encryption
+          name: assessment-objective
+          prose: >-
+            Verify every API server uses an effective EncryptionConfiguration
+            covering Secrets with KMS v2 or AES-GCM as the first provider, not
+            identity. Require evidence that existing Secrets were rewritten after
+            encryption activation and stored records are encrypted. Configuration
+            alone is insufficient; missing storage evidence is inconclusive.
+        - id: cluster-etcd-storage-encryption
+          name: assessment-objective
+          prose: >-
+            Verify encryption is active for etcd storage volumes and snapshots,
+            including managed-service equivalents. Verify encryption keys are
+            protected outside the datastore and unavailable to ordinary workloads.
+            Missing storage, snapshot or key-protection evidence is inconclusive.

@@ -1,0 +1,8 @@
+# Every package's license is on the allow-list. A license that is unknown or opaque (empty, NOASSERTION, LicenseRef-...) is
+# inconclusive, as the control says: it is not a pass and not a failure.
+control: software-license-ip
+requires: [evidence.bom]
+condition: |
+  packages.filter(p, !p.license.matches("^(NOASSERTION|LicenseRef-.*)?$") && !(p.license in params.allowed_licenses)).map(p, p.purl + " [" + p.license + "]")
+inconclusive: |
+  packages.filter(p, p.license.matches("^(NOASSERTION|LicenseRef-.*)?$")).map(p, p.purl)

@@ -1,0 +1,23 @@
+{{$c := component .Q.component .Q.version}}{{$n := selected $c (index .Q "node")}}
+<div hx-get="/v/_node?component={{$c.Component}}&version={{$c.Version}}&node={{$n.Component}}:{{$n.Version}}" hx-trigger="decided from:body" hx-target="this" hx-swap="outerHTML">
+<h2>{{$n.Component}} {{$n.Version}}</h2>
+{{if $n.RegistryNote}}<p class="mut">registry: {{$n.RegistryNote}}</p>{{end}}
+<table><tr><th>policy</th><th>state</th><th>why</th></tr>
+{{range $n.Results}}{{if ne .State "n/a"}}<tr><td title="{{.Statement}}">{{.Title}}</td><td>{{chip .State}}</td>
+<td>{{.Reason}}{{if .Offenders}}<details><summary>{{len .Offenders}} offenders</summary><pre>{{join (head .Offenders 200) "\n"}}</pre></details>{{end}}</td></tr>{{end}}{{end}}
+</table>
+{{$items := items $c $n}}
+<h2>Open findings ({{$n.Open}})</h2>
+<form class="decide" hx-post="/decide" hx-target="#decide-result" hx-swap="innerHTML">
+<div class="row">
+<select name="effect"><option>accepted</option><option>not_affected</option><option>false_positive</option></select>
+<input name="reason" placeholder="reason" required size="28"><input name="author" placeholder="you" required size="10">
+<select name="scope" title="how far the decision reaches"><option value="version">this version only</option><option value="component">this component, all versions</option><option value="resource">this resource, all versions</option></select>
+<input name="expires" type="date" title="expires (empty = never)">
+<button>decide for selected</button> <span id="decide-result"></span></div>
+<table><tr><th></th><th>finding</th><th>package</th><th>resource</th><th>severity</th><th>first seen</th><th>due</th></tr>
+{{range $items}}<tr><td><input type="checkbox" name="pick" value="{{.component}}|{{.version}}|{{.resource}}|{{.kind}}|{{.key}}"></td>
+<td>{{.key}}</td><td>{{.package}}</td><td>{{.resource}}</td><td>{{.severity}}</td><td>{{date .first_seen}}</td><td>{{date .due}}{{if .overdue}} ⚠{{end}}</td></tr>{{end}}
+</table>
+{{if gt $n.Open (len $items)}}<p class="mut">first {{len $items}} of {{$n.Open}}</p>{{end}}
+</form></div>

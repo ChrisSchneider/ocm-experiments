@@ -1,0 +1,91 @@
+catalog:
+  uuid: 1aeab92f-7c0d-4d33-ab2c-4247f26eb852
+  metadata:
+    title: Runtime Security and Availability Policy
+    last-modified: "2026-11-27T11:38:22Z"
+    version: "0.3.0"
+    oscal-version: "1.1.2"
+  controls:
+    - id: runtime-health
+      title: Container health checks
+      parts:
+        - id: runtime-health-statement
+          name: statement
+          prose: >-
+            Every long-running application container shall define readiness and
+            liveness probes. Jobs, CronJobs and init containers are excluded.
+        - id: runtime-health-objective
+          name: assessment-objective
+          prose: >-
+            Verify that each applicable container has non-empty readinessProbe
+            and livenessProbe configurations with valid Kubernetes handlers.
+        - name: guidance
+          prose: This checks configuration, not successful probe execution.
+
+    - id: runtime-resources
+      title: Bounded container resource consumption
+      parts:
+        - id: runtime-resources-statement
+          name: statement
+          prose: >-
+            Every application container shall declare CPU and memory requests and
+            limits to support scheduling and bound resource consumption.
+        - id: runtime-resources-objective
+          name: assessment-objective
+          prose: >-
+            Verify positive, valid Kubernetes quantities for CPU and memory requests
+            and limits, with each request not exceeding its corresponding limit.
+
+    - id: runtime-container-security
+      title: Restricted container execution
+      parts:
+        - id: runtime-container-security-statement
+          name: statement
+          prose: >-
+            Application and init containers shall run without root privileges,
+            privilege escalation or unnecessary Linux capabilities, and with
+            read-only root filesystems and seccomp filtering.
+        - id: runtime-container-security-objective
+          name: assessment-objective
+          prose: >-
+            Verify effective runAsNonRoot=true, no runAsUser=0, privileged=false,
+            allowPrivilegeEscalation=false, readOnlyRootFilesystem=true, and
+            capabilities.drop containing ALL with no added capabilities. Require
+            seccompProfile.type=RuntimeDefault or Localhost at container or pod
+            scope; Localhost profiles must exist on the executing node. Missing
+            runtime identity or profile evidence is inconclusive.
+
+    - id: runtime-network-isolation
+      title: Explicit network access
+      parts:
+        - id: runtime-network-isolation-statement
+          name: statement
+          prose: >-
+            Application pods shall deny ingress and egress by default and permit
+            only explicitly declared communication.
+        - id: runtime-network-isolation-objective
+          name: assessment-objective
+          prose: >-
+            Verify every application pod is selected by NetworkPolicies isolating
+            both ingress and egress. Evaluate the union of all selecting policies;
+            reject unrestricted peer or port rules. Require evidence that the
+            cluster network implementation enforces NetworkPolicy. Missing
+            enforcement evidence is inconclusive.
+
+    - id: runtime-service-account
+      title: Dedicated workload identity without automatic token mounting
+      parts:
+        - id: runtime-service-account-statement
+          name: statement
+          prose: >-
+            Each workload shall explicitly use a dedicated, non-default service
+            account and disable automatic service-account token mounting.
+        - id: runtime-service-account-objective
+          name: assessment-objective
+          prose: >-
+            Verify serviceAccountName names an existing non-default account in the
+            pod namespace and is not shared by unrelated workloads. Verify the
+            effective automountServiceAccountToken is false, accounting for pod
+            overrides of service-account settings. Any explicitly projected API
+            token must have a declared audience and bounded expirationSeconds.
+            Missing account or effective-setting evidence is inconclusive.

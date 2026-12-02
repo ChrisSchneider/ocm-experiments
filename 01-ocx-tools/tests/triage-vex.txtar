@@ -1,0 +1,23 @@
+# A Go binary requires a module with known advisories (trivy reports them) but never calls the vulnerable code.
+# govulncheck's binary mode says so as OpenVEX, and vexctl removes what the VEX says is not affected.
+cv bin:app=$GOVULN_BIN
+
+ocx trivy scan $CV --resource name=app
+stdout 'app +trivy +ran'
+grep '"ruleId": ?"CVE-2022-32149"' $EV/app/trivy.findings.sarif
+
+ocx govulncheck vex $CV --resource name=app
+stdout 'app +govulncheck +ran'
+grep 'openvex.dev/ns' $EV/app/govulncheck.vex.json
+grep 'not_affected' $EV/app/govulncheck.vex.json
+grep '"kind": ?"vex"' $EV/app/govulncheck.vex.json.meta.json
+
+# nothing is picked implicitly: a VEX decides what counts as a finding, so vexctl is told where both come from
+! ocx vexctl filter $CV --resource name=app
+stderr 'needs --findings <tool> and --vex <tool>'
+ocx vexctl filter $CV --resource name=app --findings trivy --vex govulncheck
+stdout 'app +vexctl +ran +from stored findings trivy.findings.sarif, vex govulncheck.vex.json'
+grep '"derived": true' $EV/app/vexctl.findings.sarif.meta.json
+! grep '"ruleId": ?"CVE-2022-32149"' $EV/app/vexctl.findings.sarif
+# the raw findings are still there
+grep '"ruleId": ?"CVE-2022-32149"' $EV/app/trivy.findings.sarif

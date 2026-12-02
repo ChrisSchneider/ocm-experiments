@@ -1,0 +1,10 @@
+{{$rows := overview}}
+<h2>All components</h2>
+<p class="mut">One cell per policy. <span class="chip not-checked">not-checked</span> means the evidence to decide is missing: it is never shown as ok.</p>
+<table>
+<tr><th>component</th><th>version</th><th>open</th>{{if $rows}}{{range (index $rows 0).Results}}<th title="{{.Statement}}">{{.Title}}</th>{{end}}{{end}}<th>overall</th></tr>
+{{range $rows}}<tr>
+<td><a href="/v/component?component={{.Component}}&version={{.Version}}">{{.Component}}</a></td><td>{{.Version}}</td><td>{{.Open}}</td>
+{{range .Results}}<td title="{{.Reason}}">{{chip .State}}</td>{{end}}<td>{{chip .Worst}}</td></tr>
+{{end}}
+</table>

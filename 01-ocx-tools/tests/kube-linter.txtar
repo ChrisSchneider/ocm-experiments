@@ -1,0 +1,38 @@
+# kube-linter checks the manifests of a helm chart; it is for charts only, so an image resource is skipped.
+# It exits 1 when it finds something: that is a result, not a failure.
+cv chart:chart=chart image:image
+
+ocx kube-linter lint $CV
+stdout 'chart +kube-linter +ran'
+stdout 'image +kube-linter +skipped'
+grep '"ruleId": ?"privileged-container"' $EV/chart/kube-linter.findings.sarif
+grep '"ruleId": ?"run-as-non-root"' $EV/chart/kube-linter.findings.sarif
+! exists $EV/image/kube-linter.findings.sarif
+
+ocx kube-linter lint $CV --resource name=chart
+stdout 'chart +kube-linter +cached'
+
+-- chart/Chart.yaml --
+apiVersion: v2
+name: chart
+version: 0.1.0
+-- chart/values.yaml --
+image: nginx:1.25
+-- chart/templates/deployment.yaml --
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: demo}
+  template:
+    metadata:
+      labels: {app: demo}
+    spec:
+      containers:
+        - name: app
+          image: {{ .Values.image }}
+          securityContext:
+            privileged: true

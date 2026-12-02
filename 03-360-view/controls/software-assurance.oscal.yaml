@@ -1,0 +1,142 @@
+catalog:
+  uuid: 203e6b41-7f5d-4ba8-9dfa-f73ae73c2e31
+  metadata:
+    title: Software Assurance Policy
+    last-modified: "2026-11-27T11:38:22Z"
+    version: "0.4.0"
+    oscal-version: "1.1.2"
+  controls:
+    - id: software-vulnerabilities
+      title: Vulnerability handling deadlines
+      params:
+        - id: vulnerability-processing-days
+          label: Processing days by initial severity
+          values: ["LOW=120", "MEDIUM=90", "HIGH=30", "CRITICAL=30"]
+      parts:
+        - id: software-vulnerabilities-statement
+          name: statement
+          prose: >-
+            Detected vulnerabilities shall not remain overdue at the assessment date.
+            Calculate deadlines from original discovery dates and
+            vulnerability-processing-days. Apply matching acceptance, postponement
+            and severity decisions without restarting discovery dates.
+        - id: software-vulnerabilities-objective
+          name: assessment-objective
+          prose: >-
+            For every applicable vulnerability, verify that its effective deadline
+            is absent or not earlier than the assessment date. Missing scan evidence
+            shall produce an inconclusive result, not a satisfied result.
+
+    - id: software-malware
+      title: Malware detection handling
+      parts:
+        - id: software-malware-statement
+          name: statement
+          prose: >-
+            Malware detections shall be handled immediately or covered by an
+            applicable assessment decision.
+        - id: software-malware-objective
+          name: assessment-objective
+          prose: >-
+            Verify that no malware finding remains beyond its effective deadline;
+            the default deadline is the discovery date. Missing scans and
+            scanner-limit results shall be inconclusive, not satisfied.
+
+    - id: software-license-ip
+      title: License and intellectual-property compliance
+      params:
+        - id: allowed-licenses
+          label: Allowed SPDX license identifiers
+          values: ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "0BSD"]
+      parts:
+        - id: software-license-ip-statement
+          name: statement
+          prose: >-
+            Released software shall use only licenses from allowed-licenses.
+            License obligations shall be satisfied, and intellectual-property
+            findings shall be resolved or explicitly approved before release.
+        - id: software-license-ip-objective
+          name: assessment-objective
+          prose: >-
+            Evaluate detected SPDX license expressions against allowed-licenses.
+            Require the selected licenses to be allowlisted and their obligations
+            satisfied. Non-allowed licenses are not satisfied. Verify resolution
+            or explicit approval of IP findings. Missing license evidence or an
+            unevaluated expression is inconclusive.
+
+    - id: software-secrets
+      title: No embedded secrets
+      parts:
+        - id: software-secrets-statement
+          name: statement
+          prose: >-
+            Released source and artefacts shall contain no embedded credentials,
+            access tokens, private keys or other secret material, including test,
+            expired and revoked credentials. Risk acceptance shall not waive this
+            requirement.
+        - id: software-secrets-objective
+          name: assessment-objective
+          prose: >-
+            Require secret-scan evidence for the exact released source revision
+            and artefact digests, with zero validated secret detections. A finding
+            may be excluded only with evidence that it contains no secret material.
+            Missing scans or inspection limitations are inconclusive.
+
+    - id: software-sast
+      title: Static-analysis coverage
+      parts:
+        - id: software-sast-statement
+          name: statement
+          prose: >-
+            Released source shall have completed static security analysis for
+            every applicable language, or an explicit language-specific exemption.
+        - id: software-sast-objective
+          name: assessment-objective
+          prose: >-
+            Verify successful analysis evidence bound to the released source
+            revision and covering each detected language. Tool enablement alone
+            is insufficient. Record local or centrally supplied analysis and
+            explicit exemptions; missing or failed analysis is inconclusive.
+
+    - id: software-os-lifecycle
+      title: Operating-system lifecycle handling
+      params:
+        - id: os-eol-processing-days
+          label: Handling days after discovery of an unsupported OS branch
+          values: ["30"]
+        - id: os-update-processing-days
+          label: Handling days after discovery of an available maintenance update
+          values: ["90"]
+      parts:
+        - id: software-os-lifecycle-statement
+          name: statement
+          prose: >-
+            Operating-system end-of-support and maintenance-update findings shall
+            not remain overdue at the assessment date.
+        - id: software-os-lifecycle-objective
+          name: assessment-objective
+          prose: >-
+            Determine the OS release, branch support status and available updates.
+            Apply os-eol-processing-days or os-update-processing-days from original
+            discovery, accounting for applicable assessment decisions. Verify no
+            effective deadline precedes the assessment date. Unknown lifecycle
+            information is inconclusive; absence of an OS requires evidence of
+            non-applicability.
+
+    - id: software-kubernetes-support
+      title: Declared Kubernetes version support
+      parts:
+        - id: software-kubernetes-support-statement
+          name: statement
+          prose: >-
+            Releases deploying Kubernetes workloads shall declare their supported
+            Kubernetes versions as a machine-readable, bounded version range.
+        - id: software-kubernetes-support-objective
+          name: assessment-objective
+          prose: >-
+            Require release metadata or Helm Chart.yaml kubeVersion to contain
+            a valid version constraint with explicit lower and upper bounds.
+            Verify the target cluster version satisfies the declared range and
+            rendered resource API versions are served by that cluster. Conflicting
+            declarations or an unsupported target are not satisfied; missing
+            declarations or target-version evidence are inconclusive.
